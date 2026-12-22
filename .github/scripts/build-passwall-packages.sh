@@ -38,18 +38,29 @@ git clone -b master --single-branch https://github.com/openwrt/packages.git temp
 echo "update golang version"
 rm -rf feeds/packages/lang/golang
 cp -r temp_resp/lang/golang feeds/packages/lang
-echo "update rust version"
-rm -rf feeds/packages/lang/rust
-cp -r temp_resp/lang/rust feeds/packages/lang
+# openwrt/packages master removed lang/rust on 2026-12-16 (commit 3a9f8b5): the Rust
+# toolchain now lives in the openwrt core (tools/rust), which only exists on main and
+# not on openwrt-25.12. So replace the release feed's lang/rust only if master still
+# ships one; otherwise keep the release feed's own lang/rust (still used by
+# rust-package.mk consumers such as shadowsocks-rust).
+if [ -d temp_resp/lang/rust ]; then
+  echo "update rust version"
+  rm -rf feeds/packages/lang/rust
+  cp -r temp_resp/lang/rust feeds/packages/lang
+else
+  echo "lang/rust not in packages master, keeping feed's lang/rust"
+fi
 rm -rf temp_resp
 
 git clone -b main --single-branch https://github.com/openwrt/openwrt.git temp_resp
 cp -f temp_resp/scripts/patch-kernel.sh scripts/
 rm -rf temp_resp
 
-echo "fixed rust host build error"
-sed -i 's/--set=llvm\.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
-grep -q -- '--ci false \\' feeds/packages/lang/rust/Makefile || sed -i '/x\.py \\/a \      --ci false \\' feeds/packages/lang/rust/Makefile
+if [ -f feeds/packages/lang/rust/Makefile ]; then
+  echo "fixed rust host build error"
+  sed -i 's/--set=llvm\.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
+  grep -q -- '--ci false \\' feeds/packages/lang/rust/Makefile || sed -i '/x\.py \\/a \      --ci false \\' feeds/packages/lang/rust/Makefile
+fi
 
 ./scripts/feeds update -a
 ./scripts/feeds install -a

@@ -39,13 +39,13 @@ jobs:
       matrix:
         include:
           - platform: x86_64
-            sdk_tag: openwrt/sdk:x86_64-25.12.5
+            sdk_tag: openwrt/sdk:x86_64-25.12.7
             sdk_ver: "25.12"
           - platform: aarch64_cortex-a53
-            sdk_tag: openwrt/sdk:qualcommax-ipq807x-25.12.5
+            sdk_tag: openwrt/sdk:qualcommax-ipq807x-25.12.7
             sdk_ver: "25.12"
           - platform: arm_cortex-a7_neon-vfpv4
-            sdk_tag: openwrt/sdk:ipq40xx-generic-25.12.5
+            sdk_tag: openwrt/sdk:ipq40xx-generic-25.12.7
             sdk_ver: "25.12"
 
     steps:

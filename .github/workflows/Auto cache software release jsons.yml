@@ -41,12 +41,13 @@ jobs:
           repos["xray"]="XTLS/Xray-core"
           repos["sing-box"]="SagerNet/sing-box"
           repos["hysteria"]="HyNetwork/hysteria"
+          repos["passwall2"]="OneNAS-space/openwrt-passwall2"
 
           for name in "${!repos[@]}"; do
             repo="${repos[$name]}"
             echo "Fetching release JSONs for $name from $repo ..."
-            curl -sL "https://api.github.com/repos/$repo/releases/latest" -o "output/${name}-release-api.json"
-            curl -sL "https://api.github.com/repos/$repo/releases?per_page=1" -o "output/${name}-pre-release-api.json"
+            curl -sL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/$repo/releases/latest" -o "output/${name}-release-api.json"
+            curl -sL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/$repo/releases?per_page=1" -o "output/${name}-pre-release-api.json"
           done
 
       - name: Upload to release

@@ -10,6 +10,14 @@ set -euo pipefail
 : "${PACKAGES_REPO:?PACKAGES_REPO is required}"
 : "${PASSWALL2_REPO:?PASSWALL2_REPO is required}"
 CHANGED_DIRS="${CHANGED_DIRS:-}"
+PKGS=(chinadns-ng geoview tcping)
+if [ "$MODE" = "changed" ]; then
+  CHANGED_DIRS=$(tr ',' '\n' <<< "$CHANGED_DIRS" | grep -Fx -f <(printf '%s\n' "${PKGS[@]}") | paste -sd, - || true)
+  if [ -z "$CHANGED_DIRS" ]; then
+    echo "没有需要编译的包，跳过"
+    exit 0
+  fi
+fi
 
 cd /builder
 

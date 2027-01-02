@@ -250,6 +250,3 @@ jobs:
             sleep 5
           done
           exit 1
-            --head "$branch" \
-            --label "automated-pr"
-          fi

@@ -4,9 +4,8 @@
 #
 name: "Auto update packages v2"
 permissions:
-  contents: write        # 推送分支
-  pull-requests: write   # 创建 PR
-  actions: write         # 删除旧的运行记录
+  contents: write
+  actions: write
 on:
   repository_dispatch:
   workflow_dispatch:
